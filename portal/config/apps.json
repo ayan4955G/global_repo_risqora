@@ -1,0 +1,473 @@
+{
+  "portal": {
+    "name": "Risqora",
+    "tagline": "Unified Security Awareness & Phishing Simulation Portal",
+    "defaultWorkspace": "Risqora",
+    "headerLinks": [
+      {
+        "id": "safeclick-profile",
+        "label": "Licenses",
+        "url": "http://localhost:9091/profile",
+        "external": true
+      },
+      {
+        "id": "lms-profile",
+        "label": "LMS Profile",
+        "url": "http://localhost:3001/profile",
+        "external": true
+      },
+      {
+        "id": "support",
+        "label": "Support",
+        "url": "mailto:support@risqora.io",
+        "external": true
+      }
+    ]
+  },
+  "categories": [
+    {
+      "id": "applications",
+      "label": "Applications",
+      "order": 1
+    },
+    {
+      "id": "modules",
+      "label": "Phishing & Training Modules",
+      "order": 2
+    },
+    {
+      "id": "utilities",
+      "label": "Analytics & Utilities",
+      "order": 3
+    },
+    {
+      "id": "integrations",
+      "label": "Plugins & Integrations",
+      "order": 4
+    }
+  ],
+  "apps": [
+    {
+      "id": "safeclick",
+      "name": "SafeClick",
+      "subtitle": "Phishing Simulation & Awareness",
+      "description": "Launch phishing & SMS simulations, manage target groups, templates, landing pages, and Microsoft 365 threat telemetry.",
+      "category": "applications",
+      "icon": "shield-alert",
+      "accentColor": "#7C3AED",
+      "badge": "SSO",
+      "launchUrl": "http://localhost:9091/sso/login?token={{sso_token}}&next=/",
+      "baseUrl": "http://localhost:9091",
+      "healthCheckUrl": "http://127.0.0.1:9091/api/sso/health",
+      "featured": true,
+      "enabled": true,
+      "roles": ["*"],
+      "sso": {
+        "enabled": true,
+        "strategy": "jwt_query",
+        "audience": "safeclick",
+        "tokenParam": "token",
+        "verifyCredentialsUrl": "http://127.0.0.1:9091/api/sso/verify-credentials",
+        "verifyCredentialsType": "safeclick_instance"
+      }
+    },
+    {
+      "id": "lms",
+      "name": "Risqora LMS",
+      "subtitle": "Security Awareness Learning",
+      "description": "Assign security awareness courses, interactive quizzes, training campaigns, certificates, and AI behaviour analytics.",
+      "category": "applications",
+      "icon": "graduation-cap",
+      "accentColor": "#2563EB",
+      "badge": "SSO",
+      "launchUrl": "http://localhost:3001/sso?sso_token={{sso_token}}&next=/dashboard",
+      "baseUrl": "http://localhost:3001",
+      "healthCheckUrl": "http://127.0.0.1:5000/api/auth/sso-health",
+      "featured": false,
+      "enabled": true,
+      "roles": ["*"],
+      "sso": {
+        "enabled": true,
+        "strategy": "jwt_query",
+        "audience": "lms",
+        "tokenParam": "sso_token",
+        "verifyCredentialsUrl": "http://127.0.0.1:5000/api/auth/tenant-login",
+        "verifyCredentialsType": "lms_tenant"
+      }
+    },
+    {
+      "id": "safeclick-campaigns",
+      "name": "Phishing Campaigns",
+      "subtitle": "SafeClick Email Simulations",
+      "description": "Create, schedule, and monitor email phishing simulation campaigns and click/compromise metrics.",
+      "category": "modules",
+      "icon": "megaphone",
+      "accentColor": "#8B5CF6",
+      "badge": "",
+      "launchUrl": "http://localhost:9091/sso/login?token={{sso_token}}&next=/campaigns",
+      "baseUrl": "http://localhost:9091/campaigns",
+      "healthCheckUrl": "http://127.0.0.1:9091/api/sso/health",
+      "featured": false,
+      "enabled": true,
+      "roles": ["*"],
+      "sso": {
+        "enabled": true,
+        "strategy": "jwt_query",
+        "audience": "safeclick",
+        "tokenParam": "token"
+      }
+    },
+    {
+      "id": "safeclick-sms",
+      "name": "SMS Simulation",
+      "subtitle": "SafeClick Smishing & Delivery",
+      "description": "Run SMS phishing simulations, configure variable mappings, and inspect SMS delivery settings.",
+      "category": "modules",
+      "icon": "activity",
+      "accentColor": "#EC4899",
+      "badge": "",
+      "launchUrl": "http://localhost:9091/sso/login?token={{sso_token}}&next=/sms_dashboard",
+      "baseUrl": "http://localhost:9091/sms_dashboard",
+      "healthCheckUrl": "http://127.0.0.1:9091/api/sso/health",
+      "featured": false,
+      "enabled": true,
+      "roles": ["*"],
+      "sso": {
+        "enabled": true,
+        "strategy": "jwt_query",
+        "audience": "safeclick",
+        "tokenParam": "token"
+      }
+    },
+    {
+      "id": "safeclick-templates",
+      "name": "Template Hub",
+      "subtitle": "Phishing Mail & Lure Templates",
+      "description": "Manage phishing email templates and realistic capture landing pages in SafeClick.",
+      "category": "modules",
+      "icon": "mail",
+      "accentColor": "#DC2626",
+      "badge": "",
+      "launchUrl": "http://localhost:9091/sso/login?token={{sso_token}}&next=/templates",
+      "baseUrl": "http://localhost:9091/templates",
+      "healthCheckUrl": "http://127.0.0.1:9091/api/sso/health",
+      "featured": false,
+      "enabled": true,
+      "roles": ["*"],
+      "sso": {
+        "enabled": true,
+        "strategy": "jwt_query",
+        "audience": "safeclick",
+        "tokenParam": "token"
+      }
+    },
+    {
+      "id": "safeclick-landing-pages",
+      "name": "Landing Pages",
+      "subtitle": "SafeClick Capture & Training Pages",
+      "description": "Build and customize SafeClick phishing landing pages and instant teachable moments.",
+      "category": "modules",
+      "icon": "globe",
+      "accentColor": "#EA580C",
+      "badge": "",
+      "launchUrl": "http://localhost:9091/sso/login?token={{sso_token}}&next=/landing_pages",
+      "baseUrl": "http://localhost:9091/landing_pages",
+      "healthCheckUrl": "http://127.0.0.1:9091/api/sso/health",
+      "featured": false,
+      "enabled": true,
+      "roles": ["*"],
+      "sso": {
+        "enabled": true,
+        "strategy": "jwt_query",
+        "audience": "safeclick",
+        "tokenParam": "token"
+      }
+    },
+    {
+      "id": "lms-courses",
+      "name": "Training Courses",
+      "subtitle": "LMS Curriculum & Video Library",
+      "description": "Browse, create, and assign interactive security awareness courses in Risqora LMS.",
+      "category": "modules",
+      "icon": "book-open",
+      "accentColor": "#0EA5E9",
+      "badge": "",
+      "launchUrl": "http://localhost:3001/sso?sso_token={{sso_token}}&next=/courses",
+      "baseUrl": "http://localhost:3001/courses",
+      "healthCheckUrl": "http://127.0.0.1:5000/api/auth/sso-health",
+      "featured": false,
+      "enabled": true,
+      "roles": ["*"],
+      "sso": {
+        "enabled": true,
+        "strategy": "jwt_query",
+        "audience": "lms",
+        "tokenParam": "sso_token"
+      }
+    },
+    {
+      "id": "lms-quizzes",
+      "name": "Quizzes",
+      "subtitle": "LMS Knowledge Assessments",
+      "description": "Create and track security comprehension quizzes and learner pass rates in Risqora LMS.",
+      "category": "modules",
+      "icon": "layers",
+      "accentColor": "#0284C7",
+      "badge": "",
+      "launchUrl": "http://localhost:3001/sso?sso_token={{sso_token}}&next=/quizzes",
+      "baseUrl": "http://localhost:3001/quizzes",
+      "healthCheckUrl": "http://127.0.0.1:5000/api/auth/sso-health",
+      "featured": false,
+      "enabled": true,
+      "roles": ["*"],
+      "sso": {
+        "enabled": true,
+        "strategy": "jwt_query",
+        "audience": "lms",
+        "tokenParam": "sso_token"
+      }
+    },
+    {
+      "id": "lms-campaigns",
+      "name": "Training Campaigns",
+      "subtitle": "LMS Rollouts & Reminders",
+      "description": "Orchestrate scheduled LMS training campaigns and automated completion notifications.",
+      "category": "modules",
+      "icon": "megaphone",
+      "accentColor": "#1D4ED8",
+      "badge": "",
+      "launchUrl": "http://localhost:3001/sso?sso_token={{sso_token}}&next=/campaigns",
+      "baseUrl": "http://localhost:3001/campaigns",
+      "healthCheckUrl": "http://127.0.0.1:5000/api/auth/sso-health",
+      "featured": false,
+      "enabled": true,
+      "roles": ["*"],
+      "sso": {
+        "enabled": true,
+        "strategy": "jwt_query",
+        "audience": "lms",
+        "tokenParam": "sso_token"
+      }
+    },
+    {
+      "id": "lms-gamification",
+      "name": "Gamification",
+      "subtitle": "LMS Leaderboards & Games",
+      "description": "Manage Cyber Billionaire, gamified learning incentives, and engagement scores.",
+      "category": "modules",
+      "icon": "sparkles",
+      "accentColor": "#F59E0B",
+      "badge": "",
+      "launchUrl": "http://localhost:3001/sso?sso_token={{sso_token}}&next=/gamification",
+      "baseUrl": "http://localhost:3001/gamification",
+      "healthCheckUrl": "http://127.0.0.1:5000/api/auth/sso-health",
+      "featured": false,
+      "enabled": true,
+      "roles": ["tenant_admin"],
+      "sso": {
+        "enabled": true,
+        "strategy": "jwt_query",
+        "audience": "lms",
+        "tokenParam": "sso_token"
+      }
+    },
+    {
+      "id": "safeclick-ai",
+      "name": "AI Intelligence",
+      "subtitle": "SafeClick Risk Telemetry",
+      "description": "Analyze organization-wide phishing susceptibility and AI-assisted risk insights in SafeClick.",
+      "category": "utilities",
+      "icon": "sparkles",
+      "accentColor": "#10B981",
+      "badge": "Beta",
+      "launchUrl": "http://localhost:9091/sso/login?token={{sso_token}}&next=/ai-intelligence",
+      "baseUrl": "http://localhost:9091/ai-intelligence",
+      "healthCheckUrl": "http://127.0.0.1:9091/api/sso/health",
+      "featured": false,
+      "enabled": true,
+      "roles": ["*"],
+      "sso": {
+        "enabled": true,
+        "strategy": "jwt_query",
+        "audience": "safeclick",
+        "tokenParam": "token"
+      }
+    },
+    {
+      "id": "lms-ai-behaviour",
+      "name": "AI Behaviour",
+      "subtitle": "LMS Behavioral Risk Scoring",
+      "description": "Monitor AI learner behaviour reassessment, engagement patterns, and risk scores in Risqora LMS.",
+      "category": "utilities",
+      "icon": "pie-chart",
+      "accentColor": "#059669",
+      "badge": "AI",
+      "launchUrl": "http://localhost:3001/sso?sso_token={{sso_token}}&next=/ai-behaviour",
+      "baseUrl": "http://localhost:3001/ai-behaviour",
+      "healthCheckUrl": "http://127.0.0.1:5000/api/auth/sso-health",
+      "featured": false,
+      "enabled": true,
+      "roles": ["*"],
+      "sso": {
+        "enabled": true,
+        "strategy": "jwt_query",
+        "audience": "lms",
+        "tokenParam": "sso_token"
+      }
+    },
+    {
+      "id": "safeclick-external-reports",
+      "name": "External Email Reports",
+      "subtitle": "Reported Phishing Triage",
+      "description": "Review suspicious emails reported by employees and inspect triage verdicts in SafeClick.",
+      "category": "utilities",
+      "icon": "folder-open",
+      "accentColor": "#0D9488",
+      "badge": "",
+      "launchUrl": "http://localhost:9091/sso/login?token={{sso_token}}&next=/external-reports",
+      "baseUrl": "http://localhost:9091/external-reports",
+      "healthCheckUrl": "http://127.0.0.1:9091/api/sso/health",
+      "featured": false,
+      "enabled": true,
+      "roles": ["*"],
+      "sso": {
+        "enabled": true,
+        "strategy": "jwt_query",
+        "audience": "safeclick",
+        "tokenParam": "token"
+      }
+    },
+    {
+      "id": "lms-certificates",
+      "name": "Certificates",
+      "subtitle": "LMS Compliance Credentials",
+      "description": "Manage issued completion certificates and compliance records in Risqora LMS.",
+      "category": "utilities",
+      "icon": "graduation-cap",
+      "accentColor": "#14B8A6",
+      "badge": "",
+      "launchUrl": "http://localhost:3001/sso?sso_token={{sso_token}}&next=/admin/certificates",
+      "baseUrl": "http://localhost:3001/admin/certificates",
+      "healthCheckUrl": "http://127.0.0.1:5000/api/auth/sso-health",
+      "featured": false,
+      "enabled": true,
+      "roles": ["tenant_admin"],
+      "sso": {
+        "enabled": true,
+        "strategy": "jwt_query",
+        "audience": "lms",
+        "tokenParam": "sso_token"
+      }
+    },
+    {
+      "id": "safeclick-groups",
+      "name": "People & Role",
+      "subtitle": "SafeClick Targets & Groups",
+      "description": "Organize target employees, departments, and recipient groups inside SafeClick.",
+      "category": "utilities",
+      "icon": "users",
+      "accentColor": "#6366F1",
+      "badge": "",
+      "launchUrl": "http://localhost:9091/sso/login?token={{sso_token}}&next=/groups",
+      "baseUrl": "http://localhost:9091/groups",
+      "healthCheckUrl": "http://127.0.0.1:9091/api/sso/health",
+      "featured": false,
+      "enabled": true,
+      "roles": ["*"],
+      "sso": {
+        "enabled": true,
+        "strategy": "jwt_query",
+        "audience": "safeclick",
+        "tokenParam": "token"
+      }
+    },
+    {
+      "id": "safeclick-delivery",
+      "name": "Delivery Settings",
+      "subtitle": "SMTP & Sending Profiles",
+      "description": "Configure SMTP relays and sending profiles for SafeClick phishing simulations.",
+      "category": "utilities",
+      "icon": "terminal",
+      "accentColor": "#64748B",
+      "badge": "",
+      "launchUrl": "http://localhost:9091/sso/login?token={{sso_token}}&next=/sending_profiles",
+      "baseUrl": "http://localhost:9091/sending_profiles",
+      "healthCheckUrl": "http://127.0.0.1:9091/api/sso/health",
+      "featured": false,
+      "enabled": true,
+      "roles": ["*"],
+      "sso": {
+        "enabled": true,
+        "strategy": "jwt_query",
+        "audience": "safeclick",
+        "tokenParam": "token"
+      }
+    },
+    {
+      "id": "safeclick-ms365",
+      "name": "Microsoft 365",
+      "subtitle": "SafeClick Graph Mail & Sync",
+      "description": "Connect Microsoft Graph API for automated phishing report mailbox monitoring and sync.",
+      "category": "integrations",
+      "icon": "blocks",
+      "accentColor": "#4F46E5",
+      "badge": "",
+      "launchUrl": "http://localhost:9091/sso/login?token={{sso_token}}&next=/integrations/microsoft",
+      "baseUrl": "http://localhost:9091/integrations/microsoft",
+      "healthCheckUrl": "http://127.0.0.1:9091/api/sso/health",
+      "featured": false,
+      "enabled": true,
+      "roles": ["*"],
+      "sso": {
+        "enabled": true,
+        "strategy": "jwt_query",
+        "audience": "safeclick",
+        "tokenParam": "token"
+      }
+    },
+    {
+      "id": "safeclick-directory",
+      "name": "Directory Integration",
+      "subtitle": "SafeClick Org Hierarchy Sync",
+      "description": "Configure directory synchronization and organizational reporting structure in SafeClick.",
+      "category": "integrations",
+      "icon": "users",
+      "accentColor": "#7C3AED",
+      "badge": "",
+      "launchUrl": "http://localhost:9091/sso/login?token={{sso_token}}&next=/directory",
+      "baseUrl": "http://localhost:9091/directory",
+      "healthCheckUrl": "http://127.0.0.1:9091/api/sso/health",
+      "featured": false,
+      "enabled": true,
+      "roles": ["*"],
+      "sso": {
+        "enabled": true,
+        "strategy": "jwt_query",
+        "audience": "safeclick",
+        "tokenParam": "token"
+      }
+    },
+    {
+      "id": "lms-azure-ad",
+      "name": "Azure AD SSO",
+      "subtitle": "LMS Entra ID Integration",
+      "description": "Configure Azure AD single sign-on, user provisioning, and group sync in Risqora LMS.",
+      "category": "integrations",
+      "icon": "key-round",
+      "accentColor": "#2563EB",
+      "badge": "",
+      "launchUrl": "http://localhost:3001/sso?sso_token={{sso_token}}&next=/ad",
+      "baseUrl": "http://localhost:3001/ad",
+      "healthCheckUrl": "http://127.0.0.1:5000/api/auth/sso-health",
+      "featured": false,
+      "enabled": true,
+      "roles": ["tenant_admin"],
+      "sso": {
+        "enabled": true,
+        "strategy": "jwt_query",
+        "audience": "lms",
+        "tokenParam": "sso_token"
+      }
+    }
+  ]
+}

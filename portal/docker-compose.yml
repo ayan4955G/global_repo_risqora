@@ -1,0 +1,24 @@
+services:
+  portal:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: risqora-portal
+    ports:
+      - "${PORTAL_PORT:-4100}:4000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./config:/app/config
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      CLIENT_ORIGIN: ${CLIENT_ORIGIN:-http://localhost:4100,http://localhost:4000,http://localhost:4001}
+      PORTAL_SESSION_SECRET: ${PORTAL_SESSION_SECRET:-portal-session-secret-change-in-production-9f4e2a1b}
+      PORTAL_SSO_SECRET: ${PORTAL_SSO_SECRET:-1c00d905c28dfaae1128d7617a864ff1840e845687b85f0670d4a7badbceeef1}
+      APPS_CONFIG_PATH: /app/config/apps.json
+      DOCKER_HOST_ALIAS: ${DOCKER_HOST_ALIAS:-host.docker.internal}
+      SAFECLICK_INTERNAL_BASE_URL: ${SAFECLICK_INTERNAL_BASE_URL:-}
+      LMS_INTERNAL_BASE_URL: ${LMS_INTERNAL_BASE_URL:-}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+    restart: unless-stopped
