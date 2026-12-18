@@ -159,9 +159,12 @@ export default function DashboardPage({
     };
   }, [portalData.apps, healthMap]);
 
-  const isAdmin = ["admin", "system_admin", "tenant_admin"].includes(
-    session?.user?.role
-  );
+  const isAdmin = [
+    "super_admin",
+    "admin",
+    "system_admin",
+    "tenant_admin",
+  ].includes(session?.user?.role);
 
   return (
     <div className="min-h-screen bg-[#fafbfc] flex flex-col">

@@ -92,7 +92,7 @@ export default function LoginPage({ onLoginSuccess }) {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter your SafeClick or LMS password"
+                  placeholder="Enter your Risqora Portal password"
                   className="w-full pl-3.5 pr-10 py-2.5 text-sm border border-gray-300 rounded-lg bg-white text-gray-900 placeholder:text-gray-400 focus:border-[#5B5FEF]"
                 />
                 <button
@@ -124,7 +124,7 @@ export default function LoginPage({ onLoginSuccess }) {
 
           <div className="mt-5 pt-4 border-t border-gray-100 flex items-center justify-center gap-2 text-xs text-gray-500">
             <Lock size={12} className="text-gray-400" />
-            <span>Single Sign-On enabled across configured applications</span>
+            <span>Authenticated via Risqora Portal Identity Database</span>
           </div>
         </div>
       </main>

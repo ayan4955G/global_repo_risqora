@@ -1,5 +1,8 @@
 import express from "express";
-import { verifyUserCredentials } from "../services/credentialBroker.js";
+import {
+  authenticatePortalUser,
+  getSessionContextForUserId,
+} from "../services/portalUserStore.js";
 import { signPortalSession } from "../services/ssoService.js";
 import { PORTAL_COOKIE_NAME, requireAuth } from "../middleware/auth.js";
 
@@ -27,7 +30,7 @@ router.post("/login", async (req, res) => {
       });
     }
 
-    const result = await verifyUserCredentials(email, password);
+    const result = await authenticatePortalUser(email, password);
     if (!result.ok) {
       return res.status(result.status || 401).json({
         success: false,
@@ -73,31 +76,43 @@ router.get("/me", requireAuth, (req, res) => {
   });
 });
 
-router.post("/switch-workspace", requireAuth, (req, res) => {
-  const workspaceId = String(req.body?.workspaceId || "").trim();
-  const { user, workspaces = [] } = req.portalSession;
+router.post("/switch-workspace", requireAuth, async (req, res) => {
+  try {
+    const workspaceId = String(req.body?.workspaceId || "").trim();
+    const { user, workspaces = [] } = req.portalSession;
 
-  const found = workspaces.find((w) => w.id === workspaceId);
-  if (!found) {
-    return res.status(404).json({
+    const found = workspaces.find((w) => w.id === workspaceId);
+    if (!found) {
+      return res.status(404).json({
+        success: false,
+        message: "Workspace not found",
+      });
+    }
+
+    const hydrated = user?.id
+      ? await getSessionContextForUserId(user.id, { activeWorkspaceId: found.id })
+      : null;
+
+    const nextPayload = hydrated || {
+      user: { ...user, org: found.name },
+      workspaces,
+      activeWorkspace: found,
+    };
+    const sessionToken = signPortalSession(nextPayload);
+    res.cookie(PORTAL_COOKIE_NAME, sessionToken, cookieOptions());
+
+    return res.json({
+      success: true,
+      token: sessionToken,
+      ...nextPayload,
+    });
+  } catch (err) {
+    console.error("SWITCH WORKSPACE ERROR:", err);
+    return res.status(500).json({
       success: false,
-      message: "Workspace not found",
+      message: "Failed to switch workspace",
     });
   }
-
-  const nextPayload = {
-    user: { ...user, org: found.name },
-    workspaces,
-    activeWorkspace: found,
-  };
-  const sessionToken = signPortalSession(nextPayload);
-  res.cookie(PORTAL_COOKIE_NAME, sessionToken, cookieOptions());
-
-  return res.json({
-    success: true,
-    token: sessionToken,
-    ...nextPayload,
-  });
 });
 
 export default router;

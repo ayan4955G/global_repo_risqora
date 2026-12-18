@@ -1,4 +1,23 @@
 services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: risqora-portal-db
+    ports:
+      - "${PORTAL_DB_PORT:-5432}:5432"
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-risqora_portal}
+      POSTGRES_USER: ${POSTGRES_USER:-risqora}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-risqora_portal_pass}
+    volumes:
+      - portal-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-risqora} -d ${POSTGRES_DB:-risqora_portal}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+    restart: unless-stopped
+
   portal:
     build:
       context: .
@@ -8,17 +27,30 @@ services:
       - "${PORTAL_PORT:-4100}:4000"
     extra_hosts:
       - "host.docker.internal:host-gateway"
+    depends_on:
+      postgres:
+        condition: service_healthy
     volumes:
       - ./config:/app/config
     environment:
       NODE_ENV: production
       PORT: 4000
-      CLIENT_ORIGIN: ${CLIENT_ORIGIN:-http://localhost:4100,http://localhost:4000,http://localhost:4001}
+      CLIENT_ORIGIN: ${CLIENT_ORIGIN:-http://localhost:4100,http://localhost:4000,http://localhost:4001,http://localhost:4002}
       PORTAL_SESSION_SECRET: ${PORTAL_SESSION_SECRET:-portal-session-secret-change-in-production-9f4e2a1b}
       PORTAL_SSO_SECRET: ${PORTAL_SSO_SECRET:-1c00d905c28dfaae1128d7617a864ff1840e845687b85f0670d4a7badbceeef1}
       APPS_CONFIG_PATH: /app/config/apps.json
+      PGHOST: postgres
+      PGPORT: 5432
+      PGUSER: ${POSTGRES_USER:-risqora}
+      PGPASSWORD: ${POSTGRES_PASSWORD:-risqora_portal_pass}
+      PGDATABASE: ${POSTGRES_DB:-risqora_portal}
+      PORTAL_SUPER_ADMIN_EMAIL: ${PORTAL_SUPER_ADMIN_EMAIL:-superadmin@risqora.io}
+      PORTAL_SUPER_ADMIN_PASSWORD: ${PORTAL_SUPER_ADMIN_PASSWORD:-SuperAdmin@123!}
       DOCKER_HOST_ALIAS: ${DOCKER_HOST_ALIAS:-host.docker.internal}
       SAFECLICK_INTERNAL_BASE_URL: ${SAFECLICK_INTERNAL_BASE_URL:-}
       LMS_INTERNAL_BASE_URL: ${LMS_INTERNAL_BASE_URL:-}
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
     restart: unless-stopped
+
+volumes:
+  portal-pgdata:

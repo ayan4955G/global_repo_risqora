@@ -9,15 +9,26 @@ import { requireAuth } from "../middleware/auth.js";
 
 const router = express.Router();
 
+function userCanAccessApp(user, app) {
+  if (!appAllowsRole(app, user?.role)) return false;
+  if (user?.allApps === false) {
+    const allowed = Array.isArray(user.allowedAppIds) ? user.allowedAppIds : [];
+    return allowed.includes(app.id);
+  }
+  return true;
+}
+
 router.get("/portal", requireAuth, (req, res) => {
   try {
-    const view = getPublicPortalView(req.portalSession.user?.role);
-    // Strip verifyCredentialsUrl from public client payload
-    const sanitizedApps = view.apps.map(({ sso, ...rest }) => ({
-      ...rest,
-      ssoEnabled: sso?.enabled !== false && sso?.strategy !== "direct",
-      ssoStrategy: sso?.strategy || "jwt_query",
-    }));
+    const user = req.portalSession.user;
+    const view = getPublicPortalView(user?.role);
+    const sanitizedApps = view.apps
+      .filter((app) => userCanAccessApp(user, app))
+      .map(({ sso, ...rest }) => ({
+        ...rest,
+        ssoEnabled: sso?.enabled !== false && sso?.strategy !== "direct",
+        ssoStrategy: sso?.strategy || "jwt_query",
+      }));
 
     return res.json({
       success: true,
@@ -36,9 +47,12 @@ router.get("/portal", requireAuth, (req, res) => {
 
 router.get("/apps/health", requireAuth, async (req, res) => {
   try {
-    const view = getPublicPortalView(req.portalSession.user?.role);
+    const user = req.portalSession.user;
+    const view = getPublicPortalView(user?.role);
+    const visibleApps = view.apps.filter((app) => userCanAccessApp(user, app));
+
     const checks = await Promise.all(
-      view.apps.map(async (app) => {
+      visibleApps.map(async (app) => {
         if (!app.healthCheckUrl) {
           return [app.id, { status: "unmonitored" }];
         }
@@ -74,10 +88,10 @@ router.post("/apps/:id/launch", requireAuth, (req, res) => {
     const view = getPublicPortalView(user?.role);
     const app = view.apps.find((a) => a.id === appId);
 
-    if (!app || !appAllowsRole(app, user?.role)) {
+    if (!app || !userCanAccessApp(user, app)) {
       return res.status(404).json({
         success: false,
-        message: "Application not found or not accessible for your role",
+        message: "Application not found or not accessible for your account",
       });
     }
 

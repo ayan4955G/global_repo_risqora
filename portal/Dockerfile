@@ -1,4 +1,4 @@
-# Stage 1: Build React client
+# Stage 1: Build Portal React client
 FROM node:22-alpine AS client-builder
 
 WORKDIR /app/client
@@ -7,7 +7,16 @@ RUN npm ci
 COPY client/ ./
 RUN npm run build
 
-# Stage 2: Production Portal Server + Static UI
+# Stage 2: Build Super Admin React UI
+FROM node:22-alpine AS super-admin-builder
+
+WORKDIR /app/super-admin
+COPY super-admin/package*.json ./
+RUN npm install
+COPY super-admin/ ./
+RUN npm run build
+
+# Stage 3: Production Portal Server + Static UIs
 FROM node:22-alpine AS runtime
 
 WORKDIR /app/server
@@ -17,6 +26,7 @@ RUN npm ci --omit=dev
 COPY server/src ./src
 COPY config /app/config
 COPY --from=client-builder /app/client/dist /app/client/dist
+COPY --from=super-admin-builder /app/super-admin/dist /app/super-admin/dist
 
 ENV NODE_ENV=production \
     PORT=4000 \

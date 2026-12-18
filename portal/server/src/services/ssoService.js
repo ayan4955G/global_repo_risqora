@@ -30,8 +30,28 @@ export function verifyPortalSession(token) {
   });
 }
 
+export function signSuperAdminSession(sessionPayload) {
+  return jwt.sign(sessionPayload, getSessionSecret(), {
+    algorithm: "HS256",
+    expiresIn: "12h",
+    issuer: "risqora-super-admin-session",
+  });
+}
+
+export function verifySuperAdminSession(token) {
+  return jwt.verify(token, getSessionSecret(), {
+    algorithms: ["HS256"],
+    issuer: "risqora-super-admin-session",
+  });
+}
+
 export function signAppSSOToken({ user, workspace, app }) {
   const audience = app.sso?.audience || app.id;
+  const orgName =
+    (audience === "safeclick" ? workspace?.safeclickOrg : null) ||
+    workspace?.name ||
+    user.org ||
+    "";
   const payload = {
     iss: "risqora-portal",
     aud: audience,
@@ -39,7 +59,7 @@ export function signAppSSOToken({ user, workspace, app }) {
     email: user.email,
     name: user.name || user.email,
     role: user.role || "tenant_admin",
-    org: workspace?.name || user.org || "",
+    org: orgName,
     ...(workspace?.tenantId ? { tenant_id: Number(workspace.tenantId) } : {}),
     jti: crypto.randomUUID(),
   };

@@ -39,7 +39,9 @@ export default function Header({
   const userMenuRef = useRef(null);
 
   const firstName = (user?.name || user?.email || "User").split(/[\s@]/)[0];
-  const isAdmin = ["admin", "system_admin", "tenant_admin"].includes(user?.role);
+  const isAdmin = ["super_admin", "admin", "system_admin", "tenant_admin"].includes(
+    user?.role
+  );
 
   useEffect(() => {
     if (searchOpen) {
@@ -127,7 +129,7 @@ export default function Header({
                 )}
                 {user?.connectedApps?.length > 0 && (
                   <div className="mt-2 pt-2 border-t border-gray-100 px-3">
-                    <p className="text-[11px] text-gray-400 mb-1">Verified SSO Identities</p>
+                    <p className="text-[11px] text-gray-400 mb-1">SSO Enabled Apps</p>
                     <div className="flex flex-wrap gap-1">
                       {user.connectedApps.map((appId) => (
                         <span
