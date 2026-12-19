@@ -105,6 +105,14 @@ export default function DashboardPage({
         window.location.href = res.launchUrl;
       }
     } catch (err) {
+      if (err?.strategy === "not_permitted" && err?.launchUrl) {
+        if (popup) {
+          popup.location.href = err.launchUrl;
+        } else {
+          window.location.href = err.launchUrl;
+        }
+        return;
+      }
       if (popup) popup.close();
       setLaunchError(err?.message || `Could not launch ${app.name}`);
     } finally {

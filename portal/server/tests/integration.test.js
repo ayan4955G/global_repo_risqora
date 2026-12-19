@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import http from "node:http";
 import express from "express";
 import cookieParser from "cookie-parser";
 import fs from "fs";
@@ -14,9 +15,42 @@ import superAdminRoutes from "../src/routes/superAdmin.js";
 import { getSSOSecret } from "../src/services/ssoService.js";
 import { withTestPostgresSchema } from "./helpers/pgTestHarness.js";
 
-test("End-to-end Super Admin provisioning, PostgreSQL Portal login, workspace switch, and SSO launch", async () => {
+test("End-to-end Super Admin provisioning, PostgreSQL Portal login, SafeClick permission check, and SSO launch", async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "risqora-int-"));
   const cfgPath = path.join(dir, "apps.json");
+
+  // Mock SafeClick /api/sso/check-user server (permits nazish@risqora.io only when allowSafeClick is true)
+  let safeclickPermitted = true;
+  const mockSafeClick = http.createServer((req, res) => {
+    let body = "";
+    req.on("data", (c) => (body += c));
+    req.on("end", () => {
+      res.setHeader("Content-Type", "application/json");
+      if (req.url === "/api/sso/check-user") {
+        assert.equal(req.headers["x-portal-secret"], getSSOSecret());
+        const parsed = JSON.parse(body || "{}");
+        if (safeclickPermitted && parsed.email === "nazish@risqora.io") {
+          res.statusCode = 200;
+          res.end(JSON.stringify({ permitted: true, exists: true }));
+        } else {
+          res.statusCode = 403;
+          res.end(
+            JSON.stringify({
+              permitted: false,
+              exists: false,
+              reason: `No SafeClick account exists for ${parsed.email}`,
+            })
+          );
+        }
+        return;
+      }
+      res.statusCode = 404;
+      res.end("{}");
+    });
+  });
+
+  await new Promise((resolve) => mockSafeClick.listen(0, "127.0.0.1", resolve));
+  const mockPort = mockSafeClick.address().port;
 
   fs.writeFileSync(
     cfgPath,
@@ -29,14 +63,15 @@ test("End-to-end Super Admin provisioning, PostgreSQL Portal login, workspace sw
           name: "SafeClick",
           subtitle: "Phishing Simulation",
           category: "applications",
-          launchUrl: "http://localhost:9091/sso/login?token={{sso_token}}&next=/",
+          launchUrl: "http://localhost:9091/sso/login?next=/",
           enabled: true,
           roles: ["*"],
           sso: {
             enabled: true,
-            strategy: "jwt_query",
+            strategy: "jwt_post",
             audience: "safeclick",
             tokenParam: "token",
+            checkUserUrl: `http://127.0.0.1:${mockPort}/api/sso/check-user`,
           },
         },
         {
@@ -164,21 +199,25 @@ test("End-to-end Super Admin provisioning, PostgreSQL Portal login, workspace sw
         ["safeclick"]
       );
 
-      // Launching restricted LMS returns 404
+      // Launching restricted LMS returns 403 not_permitted pointing to /application-not-permitted
       const deniedLms = await fetch(`${portalUrl}/api/apps/lms/launch`, {
         method: "POST",
         headers: { Cookie: cookie },
       });
-      assert.equal(deniedLms.status, 404);
+      assert.equal(deniedLms.status, 403);
+      const deniedLmsJson = await deniedLms.json();
+      assert.equal(deniedLmsJson.strategy, "not_permitted");
+      assert.ok(deniedLmsJson.launchUrl.startsWith("/application-not-permitted"));
 
-      // Launching SafeClick mints valid SSO token with workspace safeclickOrg
+      // Launching SafeClick when user exists in SafeClick mints jwt_post SSO token
       const scLaunch = await fetch(`${portalUrl}/api/apps/safeclick/launch`, {
         method: "POST",
         headers: { Cookie: cookie },
       });
       assert.equal(scLaunch.status, 200);
       const scJson = await scLaunch.json();
-      const scToken = new URL(scJson.launchUrl).searchParams.get("token");
+      assert.equal(scJson.strategy, "jwt_post");
+      const scToken = scJson.fields?.token;
       const scClaims = jwt.verify(scToken, getSSOSecret(), {
         issuer: "risqora-portal",
         audience: "safeclick",
@@ -186,6 +225,17 @@ test("End-to-end Super Admin provisioning, PostgreSQL Portal login, workspace sw
       assert.equal(scClaims.email, "nazish@risqora.io");
       assert.equal(scClaims.org, "risqora3");
       assert.equal(scClaims.tenant_id, 9);
+
+      // Launching SafeClick when user does NOT exist in SafeClick returns 403 not_permitted
+      safeclickPermitted = false;
+      const scDenied = await fetch(`${portalUrl}/api/apps/safeclick/launch`, {
+        method: "POST",
+        headers: { Cookie: cookie },
+      });
+      assert.equal(scDenied.status, 403);
+      const scDeniedJson = await scDenied.json();
+      assert.equal(scDeniedJson.strategy, "not_permitted");
+      assert.ok(scDeniedJson.launchUrl.startsWith("/application-not-permitted"));
 
       // 7. Super Admin grants access to all apps, then user can launch LMS immediately
       const updateRes = await fetch(
@@ -214,6 +264,7 @@ test("End-to-end Super Admin provisioning, PostgreSQL Portal login, workspace sw
     } finally {
       delete process.env.APPS_CONFIG_PATH;
       portalServer.close();
+      mockSafeClick.close();
       fs.rmSync(dir, { recursive: true, force: true });
     }
   });

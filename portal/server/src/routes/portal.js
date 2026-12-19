@@ -2,9 +2,10 @@ import express from "express";
 import {
   appAllowsRole,
   getPublicPortalView,
+  loadConfig,
   resolveInternalServiceUrl,
 } from "../config/appRegistry.js";
-import { buildLaunchPayload } from "../services/ssoService.js";
+import { buildLaunchPayload, getSSOSecret } from "../services/ssoService.js";
 import { requireAuth } from "../middleware/auth.js";
 
 const router = express.Router();
@@ -16,6 +17,52 @@ function userCanAccessApp(user, app) {
     return allowed.includes(app.id);
   }
   return true;
+}
+
+function buildNotPermittedUrl(appName, reason) {
+  const params = new URLSearchParams();
+  if (appName) params.set("app", appName);
+  if (reason) params.set("reason", reason);
+  return `/application-not-permitted?${params.toString()}`;
+}
+
+async function checkRemoteAppAccess(app, user) {
+  const checkUrl = app.sso?.checkUserUrl;
+  if (!checkUrl) return { checked: false, permitted: true };
+
+  try {
+    const resolved = resolveInternalServiceUrl(checkUrl, app.id);
+    const response = await fetch(resolved, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Portal-Secret": getSSOSecret(),
+      },
+      body: JSON.stringify({ email: user.email }),
+      signal: AbortSignal.timeout(2000),
+    });
+
+    const data = await response.json().catch(() => ({}));
+    if (response.status === 403 || data?.permitted === false) {
+      return {
+        checked: true,
+        permitted: false,
+        reason:
+          data?.reason ||
+          `Your account (${user.email}) is not permitted to access ${app.name}.`,
+      };
+    }
+
+    if (response.ok && data?.permitted === true) {
+      return { checked: true, permitted: true };
+    }
+
+    // Other unexpected status: fall back to target SSO login check
+    return { checked: false, permitted: true };
+  } catch {
+    // Target check endpoint unreachable from server container; let browser SSO endpoint enforce access
+    return { checked: false, permitted: true };
+  }
 }
 
 router.get("/portal", requireAuth, (req, res) => {
@@ -81,17 +128,39 @@ router.get("/apps/health", requireAuth, async (req, res) => {
   }
 });
 
-router.post("/apps/:id/launch", requireAuth, (req, res) => {
+router.post("/apps/:id/launch", requireAuth, async (req, res) => {
   try {
     const appId = req.params.id;
     const { user, activeWorkspace } = req.portalSession;
-    const view = getPublicPortalView(user?.role);
-    const app = view.apps.find((a) => a.id === appId);
+    const cfg = loadConfig();
+    const app = cfg.apps.find((a) => a.id === appId && a.enabled);
 
-    if (!app || !userCanAccessApp(user, app)) {
+    if (!app) {
       return res.status(404).json({
         success: false,
-        message: "Application not found or not accessible for your account",
+        message: "Application not found",
+      });
+    }
+
+    if (!userCanAccessApp(user, app)) {
+      const reason = `Application "${app.name}" is not permitted for your account (${user?.email}).`;
+      return res.status(403).json({
+        success: false,
+        permitted: false,
+        strategy: "not_permitted",
+        message: reason,
+        launchUrl: buildNotPermittedUrl(app.name, reason),
+      });
+    }
+
+    const remoteCheck = await checkRemoteAppAccess(app, user);
+    if (!remoteCheck.permitted) {
+      return res.status(403).json({
+        success: false,
+        permitted: false,
+        strategy: "not_permitted",
+        message: remoteCheck.reason,
+        launchUrl: buildNotPermittedUrl(app.name, remoteCheck.reason),
       });
     }
 

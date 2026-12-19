@@ -102,6 +102,10 @@ function normalizeApp(raw) {
   if (verifyUrl && !isSafeUrl(verifyUrl, false)) {
     throw new Error("Verify credentials URL must start with http:// or https://");
   }
+  const checkUserUrl = String(ssoInput.checkUserUrl || "").trim();
+  if (checkUserUrl && !isSafeUrl(checkUserUrl, false)) {
+    throw new Error("Check user URL must start with http:// or https://");
+  }
 
   const roles = Array.isArray(raw.roles) && raw.roles.length > 0
     ? raw.roles.map((r) => String(r).trim()).filter(Boolean)
@@ -128,6 +132,7 @@ function normalizeApp(raw) {
       audience: String(ssoInput.audience || id).trim(),
       tokenParam: String(ssoInput.tokenParam || "sso_token").trim(),
       ...(verifyUrl ? { verifyCredentialsUrl: verifyUrl } : {}),
+      ...(checkUserUrl ? { checkUserUrl } : {}),
       ...(ssoInput.verifyCredentialsType
         ? { verifyCredentialsType: String(ssoInput.verifyCredentialsType).trim() }
         : {}),

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import api from "./services/api";
 import LoginPage from "./pages/LoginPage";
 import DashboardPage from "./pages/DashboardPage";
+import ApplicationNotPermittedPage from "./pages/ApplicationNotPermittedPage";
 
 export default function App() {
   const [session, setSession] = useState(null);
@@ -61,6 +62,10 @@ export default function App() {
         }
       />
     );
+  }
+
+  if (window.location.pathname === "/application-not-permitted") {
+    return <ApplicationNotPermittedPage session={session} />;
   }
 
   return (
