@@ -145,19 +145,37 @@ export function loadConfig(customPath) {
   const raw = fs.readFileSync(filePath, "utf8");
   const parsed = JSON.parse(raw);
 
+  // Keep deploy-specific service origins out of apps.json. Values use the
+  // ${NAME} form so the checked-in config remains portable across environments.
+  const resolveEnvValues = (value) => {
+    if (typeof value === "string") {
+      return value.replace(/\$\{([A-Z0-9_]+)\}/g, (placeholder, name) =>
+        process.env[name]?.trim() || placeholder
+      );
+    }
+    if (Array.isArray(value)) return value.map(resolveEnvValues);
+    if (value && typeof value === "object") {
+      return Object.fromEntries(
+        Object.entries(value).map(([key, entry]) => [key, resolveEnvValues(entry)])
+      );
+    }
+    return value;
+  };
+  const resolved = resolveEnvValues(parsed);
+
   return {
     portal: {
-      name: parsed.portal?.name || "Risqora",
-      tagline: parsed.portal?.tagline || "Unified Security & Learning Suite",
-      defaultWorkspace: parsed.portal?.defaultWorkspace || "Risqora",
-      headerLinks: Array.isArray(parsed.portal?.headerLinks)
-        ? parsed.portal.headerLinks
+      name: resolved.portal?.name || "Risqora",
+      tagline: resolved.portal?.tagline || "Unified Security & Learning Suite",
+      defaultWorkspace: resolved.portal?.defaultWorkspace || "Risqora",
+      headerLinks: Array.isArray(resolved.portal?.headerLinks)
+        ? resolved.portal.headerLinks
         : [],
     },
-    categories: Array.isArray(parsed.categories)
-      ? [...parsed.categories].sort((a, b) => (a.order ?? 99) - (b.order ?? 99))
+    categories: Array.isArray(resolved.categories)
+      ? [...resolved.categories].sort((a, b) => (a.order ?? 99) - (b.order ?? 99))
       : [{ id: "applications", label: "Applications", order: 1 }],
-    apps: Array.isArray(parsed.apps) ? parsed.apps : [],
+    apps: Array.isArray(resolved.apps) ? resolved.apps : [],
   };
 }
 

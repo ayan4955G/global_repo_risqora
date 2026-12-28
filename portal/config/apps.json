@@ -7,13 +7,13 @@
       {
         "id": "safeclick-profile",
         "label": "Licenses",
-        "url": "http://localhost:9091/profile",
+        "url": "${SAFECLICK_BASE_URL}/profile",
         "external": true
       },
       {
         "id": "lms-profile",
         "label": "LMS Profile",
-        "url": "http://localhost:3001/profile",
+        "url": "${LMS_BASE_URL}/profile",
         "external": true
       },
       {
@@ -56,9 +56,9 @@
       "icon": "shield-alert",
       "accentColor": "#7C3AED",
       "badge": "SSO",
-      "launchUrl": "http://localhost:9091/sso/login?next=/",
-      "baseUrl": "http://localhost:9091",
-      "healthCheckUrl": "http://127.0.0.1:9091/api/sso/health",
+      "launchUrl": "${SAFECLICK_BASE_URL}/sso/login?next=/",
+      "baseUrl": "${SAFECLICK_BASE_URL}",
+      "healthCheckUrl": "${SAFECLICK_BASE_URL}/api/sso/health",
       "featured": true,
       "enabled": true,
       "roles": [
@@ -69,7 +69,7 @@
         "strategy": "jwt_post",
         "audience": "safeclick",
         "tokenParam": "token",
-        "checkUserUrl": "http://127.0.0.1:9091/api/sso/check-user"
+        "checkUserUrl": "${SAFECLICK_BASE_URL}/api/sso/check-user"
       }
     },
     {
@@ -81,9 +81,9 @@
       "icon": "graduation-cap",
       "accentColor": "#2563EB",
       "badge": "SSO",
-      "launchUrl": "http://localhost:3001/sso?sso_token={{sso_token}}&next=/dashboard",
-      "baseUrl": "http://localhost:3001",
-      "healthCheckUrl": "http://127.0.0.1:5000/api/auth/sso-health",
+      "launchUrl": "${LMS_BASE_URL}/sso?sso_token={{sso_token}}&next=/dashboard",
+      "baseUrl": "${LMS_BASE_URL}",
+      "healthCheckUrl": "${LMS_API_BASE_URL}/api/auth/sso-health",
       "featured": false,
       "enabled": true,
       "roles": [
@@ -105,9 +105,9 @@
       "icon": "megaphone",
       "accentColor": "#8B5CF6",
       "badge": "",
-      "launchUrl": "http://localhost:9091/sso/login?next=/campaigns",
-      "baseUrl": "http://localhost:9091/campaigns",
-      "healthCheckUrl": "http://127.0.0.1:9091/api/sso/health",
+      "launchUrl": "${SAFECLICK_BASE_URL}/sso/login?next=/campaigns",
+      "baseUrl": "${SAFECLICK_BASE_URL}/campaigns",
+      "healthCheckUrl": "${SAFECLICK_BASE_URL}/api/sso/health",
       "featured": false,
       "enabled": true,
       "roles": [
@@ -118,7 +118,7 @@
         "strategy": "jwt_post",
         "audience": "safeclick",
         "tokenParam": "token",
-        "checkUserUrl": "http://127.0.0.1:9091/api/sso/check-user"
+        "checkUserUrl": "${SAFECLICK_BASE_URL}/api/sso/check-user"
       }
     },
     {
@@ -130,9 +130,9 @@
       "icon": "activity",
       "accentColor": "#EC4899",
       "badge": "",
-      "launchUrl": "http://localhost:9091/sso/login?next=/sms_dashboard",
-      "baseUrl": "http://localhost:9091/sms_dashboard",
-      "healthCheckUrl": "http://127.0.0.1:9091/api/sso/health",
+      "launchUrl": "${SAFECLICK_BASE_URL}/sso/login?next=/sms_dashboard",
+      "baseUrl": "${SAFECLICK_BASE_URL}/sms_dashboard",
+      "healthCheckUrl": "${SAFECLICK_BASE_URL}/api/sso/health",
       "featured": false,
       "enabled": true,
       "roles": [
@@ -143,7 +143,7 @@
         "strategy": "jwt_post",
         "audience": "safeclick",
         "tokenParam": "token",
-        "checkUserUrl": "http://127.0.0.1:9091/api/sso/check-user"
+        "checkUserUrl": "${SAFECLICK_BASE_URL}/api/sso/check-user"
       }
     },
     {
@@ -155,9 +155,9 @@
       "icon": "mail",
       "accentColor": "#DC2626",
       "badge": "",
-      "launchUrl": "http://localhost:9091/sso/login?next=/templates",
-      "baseUrl": "http://localhost:9091/templates",
-      "healthCheckUrl": "http://127.0.0.1:9091/api/sso/health",
+      "launchUrl": "${SAFECLICK_BASE_URL}/sso/login?next=/templates",
+      "baseUrl": "${SAFECLICK_BASE_URL}/templates",
+      "healthCheckUrl": "${SAFECLICK_BASE_URL}/api/sso/health",
       "featured": false,
       "enabled": true,
       "roles": [
@@ -168,7 +168,7 @@
         "strategy": "jwt_post",
         "audience": "safeclick",
         "tokenParam": "token",
-        "checkUserUrl": "http://127.0.0.1:9091/api/sso/check-user"
+        "checkUserUrl": "${SAFECLICK_BASE_URL}/api/sso/check-user"
       }
     },
     {
@@ -180,9 +180,9 @@
       "icon": "globe",
       "accentColor": "#EA580C",
       "badge": "",
-      "launchUrl": "http://localhost:9091/sso/login?next=/landing_pages",
-      "baseUrl": "http://localhost:9091/landing_pages",
-      "healthCheckUrl": "http://127.0.0.1:9091/api/sso/health",
+      "launchUrl": "${SAFECLICK_BASE_URL}/sso/login?next=/landing_pages",
+      "baseUrl": "${SAFECLICK_BASE_URL}/landing_pages",
+      "healthCheckUrl": "${SAFECLICK_BASE_URL}/api/sso/health",
       "featured": false,
       "enabled": true,
       "roles": [
@@ -193,7 +193,7 @@
         "strategy": "jwt_post",
         "audience": "safeclick",
         "tokenParam": "token",
-        "checkUserUrl": "http://127.0.0.1:9091/api/sso/check-user"
+        "checkUserUrl": "${SAFECLICK_BASE_URL}/api/sso/check-user"
       }
     },
     {
@@ -205,9 +205,9 @@
       "icon": "book-open",
       "accentColor": "#0EA5E9",
       "badge": "",
-      "launchUrl": "http://localhost:3001/sso?sso_token={{sso_token}}&next=/courses",
-      "baseUrl": "http://localhost:3001/courses",
-      "healthCheckUrl": "http://127.0.0.1:5000/api/auth/sso-health",
+      "launchUrl": "${LMS_BASE_URL}/sso?sso_token={{sso_token}}&next=/courses",
+      "baseUrl": "${LMS_BASE_URL}/courses",
+      "healthCheckUrl": "${LMS_API_BASE_URL}/api/auth/sso-health",
       "featured": false,
       "enabled": true,
       "roles": [
@@ -229,9 +229,9 @@
       "icon": "layers",
       "accentColor": "#0284C7",
       "badge": "",
-      "launchUrl": "http://localhost:3001/sso?sso_token={{sso_token}}&next=/quizzes",
-      "baseUrl": "http://localhost:3001/quizzes",
-      "healthCheckUrl": "http://127.0.0.1:5000/api/auth/sso-health",
+      "launchUrl": "${LMS_BASE_URL}/sso?sso_token={{sso_token}}&next=/quizzes",
+      "baseUrl": "${LMS_BASE_URL}/quizzes",
+      "healthCheckUrl": "${LMS_API_BASE_URL}/api/auth/sso-health",
       "featured": false,
       "enabled": true,
       "roles": [
@@ -253,9 +253,9 @@
       "icon": "megaphone",
       "accentColor": "#1D4ED8",
       "badge": "",
-      "launchUrl": "http://localhost:3001/sso?sso_token={{sso_token}}&next=/campaigns",
-      "baseUrl": "http://localhost:3001/campaigns",
-      "healthCheckUrl": "http://127.0.0.1:5000/api/auth/sso-health",
+      "launchUrl": "${LMS_BASE_URL}/sso?sso_token={{sso_token}}&next=/campaigns",
+      "baseUrl": "${LMS_BASE_URL}/campaigns",
+      "healthCheckUrl": "${LMS_API_BASE_URL}/api/auth/sso-health",
       "featured": false,
       "enabled": true,
       "roles": [
@@ -277,9 +277,9 @@
       "icon": "sparkles",
       "accentColor": "#F59E0B",
       "badge": "",
-      "launchUrl": "http://localhost:3001/sso?sso_token={{sso_token}}&next=/gamification",
-      "baseUrl": "http://localhost:3001/gamification",
-      "healthCheckUrl": "http://127.0.0.1:5000/api/auth/sso-health",
+      "launchUrl": "${LMS_BASE_URL}/sso?sso_token={{sso_token}}&next=/gamification",
+      "baseUrl": "${LMS_BASE_URL}/gamification",
+      "healthCheckUrl": "${LMS_API_BASE_URL}/api/auth/sso-health",
       "featured": false,
       "enabled": true,
       "roles": [
@@ -301,9 +301,9 @@
       "icon": "sparkles",
       "accentColor": "#10B981",
       "badge": "Beta",
-      "launchUrl": "http://localhost:9091/sso/login?next=/ai-intelligence",
-      "baseUrl": "http://localhost:9091/ai-intelligence",
-      "healthCheckUrl": "http://127.0.0.1:9091/api/sso/health",
+      "launchUrl": "${SAFECLICK_BASE_URL}/sso/login?next=/ai-intelligence",
+      "baseUrl": "${SAFECLICK_BASE_URL}/ai-intelligence",
+      "healthCheckUrl": "${SAFECLICK_BASE_URL}/api/sso/health",
       "featured": false,
       "enabled": true,
       "roles": [
@@ -314,7 +314,7 @@
         "strategy": "jwt_post",
         "audience": "safeclick",
         "tokenParam": "token",
-        "checkUserUrl": "http://127.0.0.1:9091/api/sso/check-user"
+        "checkUserUrl": "${SAFECLICK_BASE_URL}/api/sso/check-user"
       }
     },
     {
@@ -326,9 +326,9 @@
       "icon": "pie-chart",
       "accentColor": "#059669",
       "badge": "AI",
-      "launchUrl": "http://localhost:3001/sso?sso_token={{sso_token}}&next=/ai-behaviour",
-      "baseUrl": "http://localhost:3001/ai-behaviour",
-      "healthCheckUrl": "http://127.0.0.1:5000/api/auth/sso-health",
+      "launchUrl": "${LMS_BASE_URL}/sso?sso_token={{sso_token}}&next=/ai-behaviour",
+      "baseUrl": "${LMS_BASE_URL}/ai-behaviour",
+      "healthCheckUrl": "${LMS_API_BASE_URL}/api/auth/sso-health",
       "featured": false,
       "enabled": true,
       "roles": [
@@ -350,9 +350,9 @@
       "icon": "folder-open",
       "accentColor": "#0D9488",
       "badge": "",
-      "launchUrl": "http://localhost:9091/sso/login?next=/external-reports",
-      "baseUrl": "http://localhost:9091/external-reports",
-      "healthCheckUrl": "http://127.0.0.1:9091/api/sso/health",
+      "launchUrl": "${SAFECLICK_BASE_URL}/sso/login?next=/external-reports",
+      "baseUrl": "${SAFECLICK_BASE_URL}/external-reports",
+      "healthCheckUrl": "${SAFECLICK_BASE_URL}/api/sso/health",
       "featured": false,
       "enabled": true,
       "roles": [
@@ -363,7 +363,7 @@
         "strategy": "jwt_post",
         "audience": "safeclick",
         "tokenParam": "token",
-        "checkUserUrl": "http://127.0.0.1:9091/api/sso/check-user"
+        "checkUserUrl": "${SAFECLICK_BASE_URL}/api/sso/check-user"
       }
     },
     {
@@ -375,9 +375,9 @@
       "icon": "graduation-cap",
       "accentColor": "#14B8A6",
       "badge": "",
-      "launchUrl": "http://localhost:3001/sso?sso_token={{sso_token}}&next=/admin/certificates",
-      "baseUrl": "http://localhost:3001/admin/certificates",
-      "healthCheckUrl": "http://127.0.0.1:5000/api/auth/sso-health",
+      "launchUrl": "${LMS_BASE_URL}/sso?sso_token={{sso_token}}&next=/admin/certificates",
+      "baseUrl": "${LMS_BASE_URL}/admin/certificates",
+      "healthCheckUrl": "${LMS_API_BASE_URL}/api/auth/sso-health",
       "featured": false,
       "enabled": true,
       "roles": [
@@ -399,9 +399,9 @@
       "icon": "users",
       "accentColor": "#6366F1",
       "badge": "",
-      "launchUrl": "http://localhost:9091/sso/login?next=/groups",
-      "baseUrl": "http://localhost:9091/groups",
-      "healthCheckUrl": "http://127.0.0.1:9091/api/sso/health",
+      "launchUrl": "${SAFECLICK_BASE_URL}/sso/login?next=/groups",
+      "baseUrl": "${SAFECLICK_BASE_URL}/groups",
+      "healthCheckUrl": "${SAFECLICK_BASE_URL}/api/sso/health",
       "featured": false,
       "enabled": true,
       "roles": [
@@ -412,7 +412,7 @@
         "strategy": "jwt_post",
         "audience": "safeclick",
         "tokenParam": "token",
-        "checkUserUrl": "http://127.0.0.1:9091/api/sso/check-user"
+        "checkUserUrl": "${SAFECLICK_BASE_URL}/api/sso/check-user"
       }
     },
     {
@@ -424,9 +424,9 @@
       "icon": "terminal",
       "accentColor": "#64748B",
       "badge": "",
-      "launchUrl": "http://localhost:9091/sso/login?next=/sending_profiles",
-      "baseUrl": "http://localhost:9091/sending_profiles",
-      "healthCheckUrl": "http://127.0.0.1:9091/api/sso/health",
+      "launchUrl": "${SAFECLICK_BASE_URL}/sso/login?next=/sending_profiles",
+      "baseUrl": "${SAFECLICK_BASE_URL}/sending_profiles",
+      "healthCheckUrl": "${SAFECLICK_BASE_URL}/api/sso/health",
       "featured": false,
       "enabled": true,
       "roles": [
@@ -437,7 +437,7 @@
         "strategy": "jwt_post",
         "audience": "safeclick",
         "tokenParam": "token",
-        "checkUserUrl": "http://127.0.0.1:9091/api/sso/check-user"
+        "checkUserUrl": "${SAFECLICK_BASE_URL}/api/sso/check-user"
       }
     },
     {
@@ -449,9 +449,9 @@
       "icon": "blocks",
       "accentColor": "#4F46E5",
       "badge": "",
-      "launchUrl": "http://localhost:9091/sso/login?next=/integrations/microsoft",
-      "baseUrl": "http://localhost:9091/integrations/microsoft",
-      "healthCheckUrl": "http://127.0.0.1:9091/api/sso/health",
+      "launchUrl": "${SAFECLICK_BASE_URL}/sso/login?next=/integrations/microsoft",
+      "baseUrl": "${SAFECLICK_BASE_URL}/integrations/microsoft",
+      "healthCheckUrl": "${SAFECLICK_BASE_URL}/api/sso/health",
       "featured": false,
       "enabled": true,
       "roles": [
@@ -462,7 +462,7 @@
         "strategy": "jwt_post",
         "audience": "safeclick",
         "tokenParam": "token",
-        "checkUserUrl": "http://127.0.0.1:9091/api/sso/check-user"
+        "checkUserUrl": "${SAFECLICK_BASE_URL}/api/sso/check-user"
       }
     },
     {
@@ -474,9 +474,9 @@
       "icon": "users",
       "accentColor": "#7C3AED",
       "badge": "",
-      "launchUrl": "http://localhost:9091/sso/login?next=/directory",
-      "baseUrl": "http://localhost:9091/directory",
-      "healthCheckUrl": "http://127.0.0.1:9091/api/sso/health",
+      "launchUrl": "${SAFECLICK_BASE_URL}/sso/login?next=/directory",
+      "baseUrl": "${SAFECLICK_BASE_URL}/directory",
+      "healthCheckUrl": "${SAFECLICK_BASE_URL}/api/sso/health",
       "featured": false,
       "enabled": true,
       "roles": [
@@ -487,7 +487,7 @@
         "strategy": "jwt_post",
         "audience": "safeclick",
         "tokenParam": "token",
-        "checkUserUrl": "http://127.0.0.1:9091/api/sso/check-user"
+        "checkUserUrl": "${SAFECLICK_BASE_URL}/api/sso/check-user"
       }
     },
     {
@@ -499,9 +499,9 @@
       "icon": "key-round",
       "accentColor": "#2563EB",
       "badge": "",
-      "launchUrl": "http://localhost:3001/sso?sso_token={{sso_token}}&next=/ad",
-      "baseUrl": "http://localhost:3001/ad",
-      "healthCheckUrl": "http://127.0.0.1:5000/api/auth/sso-health",
+      "launchUrl": "${LMS_BASE_URL}/sso?sso_token={{sso_token}}&next=/ad",
+      "baseUrl": "${LMS_BASE_URL}/ad",
+      "healthCheckUrl": "${LMS_API_BASE_URL}/api/auth/sso-health",
       "featured": false,
       "enabled": true,
       "roles": [
