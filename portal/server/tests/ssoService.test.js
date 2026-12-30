@@ -1,12 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import jwt from "jsonwebtoken";
+import dotenv from "dotenv";
 import {
   buildLaunchPayload,
   getSSOSecret,
   signPortalSession,
   verifyPortalSession,
 } from "../src/services/ssoService.js";
+
+dotenv.config({ path: new URL("../.env", import.meta.url) });
+const SAFECLICK_BASE_URL = process.env.SAFECLICK_BASE_URL.replace(/\/+$/, "");
 
 test("signPortalSession and verifyPortalSession round-trip", () => {
   const token = signPortalSession({
@@ -25,7 +29,7 @@ test("buildLaunchPayload interpolates {{sso_token}} and signs valid HS256 JWT", 
     workspace: { name: "risqora3", tenantId: 7 },
     app: {
       id: "safeclick",
-      launchUrl: "http://localhost:9091/sso/login?token={{sso_token}}&next=/campaigns",
+      launchUrl: `${SAFECLICK_BASE_URL}/sso/login?token={{sso_token}}&next=/campaigns`,
       sso: {
         enabled: true,
         strategy: "jwt_query",

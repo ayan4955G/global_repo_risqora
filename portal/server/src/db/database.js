@@ -131,57 +131,46 @@ async function seedDefaults(client) {
     defaultWs = insertedWs.rows[0];
   }
 
-  const existingSA = await client.query(
-    "SELECT id FROM users WHERE role = 'super_admin' LIMIT 1"
+  const email = (
+    process.env.PORTAL_SUPER_ADMIN_EMAIL || "superadmin@risqora.io"
+  )
+    .trim()
+    .toLowerCase();
+  const password = process.env.PORTAL_SUPER_ADMIN_PASSWORD || "SuperAdmin@123!";
+  const name = (process.env.PORTAL_SUPER_ADMIN_NAME || "Portal Super Admin").trim();
+
+  const existingEmail = await client.query(
+    "SELECT id FROM users WHERE email = $1 LIMIT 1",
+    [email]
   );
 
-  if (existingSA.rows.length === 0) {
-    const email = (
-      process.env.PORTAL_SUPER_ADMIN_EMAIL || "superadmin@risqora.io"
-    )
-      .trim()
-      .toLowerCase();
-    const password =
-      process.env.PORTAL_SUPER_ADMIN_PASSWORD || "SuperAdmin@123!";
-    const name = (
-      process.env.PORTAL_SUPER_ADMIN_NAME || "Portal Super Admin"
-    ).trim();
-
-    const existingEmail = await client.query(
-      "SELECT id FROM users WHERE email = $1 LIMIT 1",
-      [email]
-    );
-
-    let superAdminId;
-    if (existingEmail.rows.length > 0) {
-      superAdminId = existingEmail.rows[0].id;
-      await client.query(
-        "UPDATE users SET role = 'super_admin', status = 'active', updated_at = NOW() WHERE id = $1",
-        [superAdminId]
-      );
-    } else {
-      const passwordHash = hashPassword(password);
-      const insertedUser = await client.query(
-        `INSERT INTO users (email, name, password_hash, role, status, all_apps, default_workspace_id)
-         VALUES ($1, $2, $3, 'super_admin', 'active', TRUE, $4)
-         RETURNING id`,
-        [email, name, passwordHash, defaultWs.id]
-      );
-      superAdminId = insertedUser.rows[0].id;
-    }
-
+  let superAdminId;
+  if (existingEmail.rows.length > 0) {
+    superAdminId = existingEmail.rows[0].id;
     await client.query(
-      `INSERT INTO user_workspaces (user_id, workspace_id, role)
-       VALUES ($1, $2, 'super_admin')
-       ON CONFLICT (user_id, workspace_id) DO NOTHING`,
-      [superAdminId, defaultWs.id]
+      "UPDATE users SET role = 'super_admin', status = 'active', updated_at = NOW() WHERE id = $1",
+      [superAdminId]
     );
+  } else {
+    const passwordHash = hashPassword(password);
+    const insertedUser = await client.query(
+      `INSERT INTO users (email, name, password_hash, role, status, all_apps, default_workspace_id)
+       VALUES ($1, $2, $3, 'super_admin', 'active', TRUE, $4)
+       RETURNING id`,
+      [email, name, passwordHash, defaultWs.id]
+    );
+    superAdminId = insertedUser.rows[0].id;
+  }
 
-    if (!process.env.PORTAL_DB_SILENT_SEED) {
-      console.log(
-        `[Portal DB] Seeded PostgreSQL Super Admin account: ${email}`
-      );
-    }
+  await client.query(
+    `INSERT INTO user_workspaces (user_id, workspace_id, role)
+     VALUES ($1, $2, 'super_admin')
+     ON CONFLICT (user_id, workspace_id) DO NOTHING`,
+    [superAdminId, defaultWs.id]
+  );
+
+  if (!process.env.PORTAL_DB_SILENT_SEED) {
+    console.log(`[Portal DB] Ensured PostgreSQL Super Admin account: ${email}`);
   }
 }
 

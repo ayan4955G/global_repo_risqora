@@ -7,6 +7,7 @@ import fs from "fs";
 import os from "os";
 import path from "path";
 import jwt from "jsonwebtoken";
+import dotenv from "dotenv";
 
 import authRoutes from "../src/routes/auth.js";
 import portalRoutes from "../src/routes/portal.js";
@@ -14,6 +15,10 @@ import adminRoutes from "../src/routes/admin.js";
 import superAdminRoutes from "../src/routes/superAdmin.js";
 import { getSSOSecret } from "../src/services/ssoService.js";
 import { withTestPostgresSchema } from "./helpers/pgTestHarness.js";
+
+dotenv.config({ path: new URL("../.env", import.meta.url) });
+const SAFECLICK_BASE_URL = process.env.SAFECLICK_BASE_URL.replace(/\/+$/, "");
+const LMS_BASE_URL = process.env.LMS_BASE_URL.replace(/\/+$/, "");
 
 test("End-to-end Super Admin provisioning, PostgreSQL Portal login, SafeClick permission check, and SSO launch", async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "risqora-int-"));
@@ -63,7 +68,7 @@ test("End-to-end Super Admin provisioning, PostgreSQL Portal login, SafeClick pe
           name: "SafeClick",
           subtitle: "Phishing Simulation",
           category: "applications",
-          launchUrl: "http://localhost:9091/sso/login?next=/",
+          launchUrl: `${SAFECLICK_BASE_URL}/sso/login?next=/`,
           enabled: true,
           roles: ["*"],
           sso: {
@@ -79,7 +84,7 @@ test("End-to-end Super Admin provisioning, PostgreSQL Portal login, SafeClick pe
           name: "Risqora LMS",
           subtitle: "Awareness LMS",
           category: "applications",
-          launchUrl: "http://localhost:3001/sso?sso_token={{sso_token}}",
+          launchUrl: `${LMS_BASE_URL}/sso?sso_token={{sso_token}}`,
           enabled: true,
           roles: ["*"],
           sso: {

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import fs from "fs";
 import os from "os";
 import path from "path";
+import dotenv from "dotenv";
 import {
   deleteApp,
   getPublicPortalView,
@@ -11,6 +12,9 @@ import {
   saveConfig,
   upsertApp,
 } from "../src/config/appRegistry.js";
+
+dotenv.config({ path: new URL("../.env", import.meta.url) });
+const SAFECLICK_BASE_URL = process.env.SAFECLICK_BASE_URL.replace(/\/+$/, "");
 
 function withTempConfig(fn) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "risqora-portal-test-"));
@@ -25,7 +29,7 @@ function withTempConfig(fn) {
           name: "SafeClick",
           subtitle: "Phishing Simulation",
           category: "applications",
-          launchUrl: "http://localhost:9091/sso/login?token={{sso_token}}",
+          launchUrl: `${SAFECLICK_BASE_URL}/sso/login?token={{sso_token}}`,
           enabled: true,
           roles: ["*"],
           sso: { enabled: true, strategy: "jwt_query", audience: "safeclick" },

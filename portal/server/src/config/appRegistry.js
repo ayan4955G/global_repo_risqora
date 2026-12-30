@@ -22,6 +22,8 @@ export function resolveInternalServiceUrl(rawUrl, appId = "") {
 
   const safeclickOverride = process.env.SAFECLICK_INTERNAL_BASE_URL?.trim();
   const lmsOverride = process.env.LMS_INTERNAL_BASE_URL?.trim();
+  const safeclickBase = process.env.SAFECLICK_BASE_URL?.trim();
+  const lmsBase = process.env.LMS_API_BASE_URL?.trim() || process.env.LMS_BASE_URL?.trim();
   const dockerHostAlias = process.env.DOCKER_HOST_ALIAS?.trim();
 
   try {
@@ -29,15 +31,22 @@ export function resolveInternalServiceUrl(rawUrl, appId = "") {
     const isLoopback =
       parsed.hostname === "127.0.0.1" || parsed.hostname === "localhost";
 
-    if (
-      safeclickOverride &&
-      (appId.startsWith("safeclick") || parsed.port === "9091")
-    ) {
+    if (safeclickOverride && appId.startsWith("safeclick")) {
       const base = new URL(safeclickOverride);
       return `${base.origin}${parsed.pathname}${parsed.search}`;
     }
 
-    if (lmsOverride && (appId.startsWith("lms") || parsed.port === "5000")) {
+    if (lmsOverride && appId.startsWith("lms")) {
+      const base = new URL(lmsOverride);
+      return `${base.origin}${parsed.pathname}${parsed.search}`;
+    }
+
+    if (safeclickOverride && safeclickBase && parsed.origin === new URL(safeclickBase).origin) {
+      const base = new URL(safeclickOverride);
+      return `${base.origin}${parsed.pathname}${parsed.search}`;
+    }
+
+    if (lmsOverride && lmsBase && parsed.origin === new URL(lmsBase).origin) {
       const base = new URL(lmsOverride);
       return `${base.origin}${parsed.pathname}${parsed.search}`;
     }
@@ -149,9 +158,13 @@ export function loadConfig(customPath) {
   // ${NAME} form so the checked-in config remains portable across environments.
   const resolveEnvValues = (value) => {
     if (typeof value === "string") {
-      return value.replace(/\$\{([A-Z0-9_]+)\}/g, (placeholder, name) =>
-        process.env[name]?.trim() || placeholder
-      );
+      return value.replace(/\$\{([A-Z0-9_]+)\}/g, (placeholder, name) => {
+        const configured = process.env[name]?.trim();
+        if (!configured) return placeholder;
+        return name.endsWith("_BASE_URL")
+          ? configured.replace(/\/+$/, "")
+          : configured;
+      });
     }
     if (Array.isArray(value)) return value.map(resolveEnvValues);
     if (value && typeof value === "object") {
